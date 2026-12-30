@@ -20,6 +20,30 @@ cameraTop: {
  focalLength: 1.75, width: 1280, height: 720, zRange: [.5, 100]
 }
 
+### demo cameras beside the belt (sim/views.py: --camera of the run_*.py scripts): from the top a friction grasp
+# cannot be told from an attachment; from the side the fingers closing on the box faces (along x) and the box rising
+# with them, or slipping, are visible. No shape: they appear in no rendered image (perception sees the same scene).
+# Camera axes: x = image right, y = image down, z = viewing direction. Poses: look-at from the position to the point
+# in the comment, quaternions (w, x, y, z). The side cameras are off to the side of their robot, which then hides
+# none of its picks.
+
+cameraSide1: {   # Robot 1's side, upstream, 1.25 m high, looking at (-0.1, 0.2, 0.8): Robot 1's picks and regions A, B, C
+ X: [-1.4, -1.0, 1.25, 0.56227, -0.72318, 0.31663, -0.24618],
+ focalLength: 1.15, width: 1280, height: 720, zRange: [.1, 100]
+}
+cameraSide2: {   # Robot 2's side, downstream, looking at (0.1, 0.2, 0.8): Robot 2's picks and the bin
+ X: [1.4, 1.4, 1.25, -0.24618, 0.31663, 0.72318, -0.56227],
+ focalLength: 1.15, width: 1280, height: 720, zRange: [.1, 100]
+}
+cameraEnd: {     # past the downstream end of the belt, looking up the belt at (0, 0.2, 0.8): a lifted box against the background
+ X: [1.9, 0.2, 1.05, -0.46625, 0.53161, 0.53161, -0.46625],
+ focalLength: 1.4, width: 1280, height: 720, zRange: [.1, 100]
+}
+cameraLow: {     # 16 cm above the belt on Robot 1's side, upstream, looking at (-0.3, 0.2, 0.68): the gap under a lifted box
+ X: [-0.65, -0.85, 0.78, 0.66583, -0.72870, 0.11825, -0.10805],
+ focalLength: 1.3, width: 1280, height: 720, zRange: [.1, 100]
+}
+
 ### conveyor belt: runs along +x between the robots; top surface at z = 0.62
 
 belt: {

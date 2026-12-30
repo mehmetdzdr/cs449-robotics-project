@@ -10,7 +10,7 @@ pip install -e ".[dev]"                      # core deps; ".[learning]" adds YOL
 python scripts/check_env.py                  # must print ENVIRONMENT OK
 pytest -q                                    # headless Linux: xvfb-run -a pytest -q
 python scripts/run_conveyor.py --view        # conveyor only (or --video out.mp4 headless)
-python scripts/run_autonomous.py --view      # autonomous mode (--mode single|fixed|coordinated, --scene clear-and-sort, --detector, --speed, --seed, --video out.mp4)
+python scripts/run_autonomous.py --view      # autonomous mode (--mode single|fixed|coordinated, --scene clear-and-sort, --detector, --speed, --seed, --video out.mp4, --camera side1|side2|end|low|grid|top, --friction)
 python scripts/run_command.py "pick a blue box and place it at B" --view   # command mode (no command: type them in)
 python scripts/generate_dataset.py --n 2000 --out data/boxes [--preview]
 python evaluation/run_experiment.py evaluation/configs/example.json   # one run from a JSON config, metrics appended to results/runs.csv
@@ -36,6 +36,7 @@ Headless Linux needs `libglu1-mesa`, `liblapack3`, `xvfb`; every command that re
 | `sim/conveyor.py` | `Conveyor(C, config, physics=False)`: `spawn_box` (optional `x`, `y` for scripted scenes), `pairs`, `step`, `on_belt`, `hold` / `unhold` (physics), `remove`, `missed`, `spawned`; `ConveyorConfig` (`max_boxes` ends the stream, `blocked_pairs`: share of spawns that are a gray box 8 cm in front of a colored one); `belt_geometry` |
 | `sim/regions.py` | `REGIONS`, `DEFAULT_TARGET` (red A, green B, blue C, gray bin), `region_contains`; physics backend: `SLOTS`, `free_slot`, `slot_position`; `BUFFER` (at x = 0 between the robots and the belt, both reach it, not a target region) |
 | `sim/world.py` | `World`: scene + conveyor + clock (`step`, `run`); `World(physics=True, hyper_speed=...)` runs BotOp's simulation, clock from `bot.get_t()`, `close()` stops it |
+| `sim/views.py` | Demo viewpoints (`--camera` of the run scripts and `view_scene.py`): `VIEWS` (side1, side2, end, low: shapeless camera frames beside the belt in `scene.g`; top), `show(C, view)` sets the RAI viewer's camera, `Renderer` (one view or the 2 x 2 `grid`), `Video` (mp4, one frame per `dt`) |
 | `sim/ground_truth.py` | `GroundTruthDetector(world).detect()` |
 | `sim/scenarios.py` | `make_scenario(name, seed, lateral, spacing)`: scripted layout as data (colored target + gray neighbours, world xy; `NEIGHBOURHOODS` free / front / back / front_back / left_right / surrounded / cluster_3x3, `LATERAL`, `SPACING`), `spawn_scenario(world, scenario)`, `scenarios()`: the 48 combinations that fit on the belt (side neighbours only with the target at the centre); `make_matrix_scenario` adds `front_side` (front + side neighbour: both grasp axes blocked) |
 | `evaluation/scenario_matrix.py` | Scenario matrix (#106): `cells()` (speed x lateral x neighbourhood, 68), `expected(layout, speed)`, `run_cell(cell)` (one physics run, record with expected / observed outcome, contacts, box held); `--jobs` writes `results/scenario_matrix.csv`; `tests/scenarios/test_matrix.py` checks every cell's planning decision (fast) and runs every cell on physics (slow) |
