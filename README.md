@@ -103,7 +103,11 @@ Requires Python 3.10 or newer.
 
 The robots stand on opposite sides of the belt at its middle (#154); every demo runs on the BotOp physics
 simulation in real time. Both entry points take `--speed`, `--spacing`, `--seed`, `--detector gt|hsv|yolo|sam|sam_b`, `--view` (RAI viewer)
-and `--video out.mp4` (top-camera video; headless Linux: prefix with `xvfb-run -a`).
+and `--video out.mp4` (headless Linux: prefix with `xvfb-run -a`). `--camera` picks the viewpoint of both:
+`side1` (default, Robot 1's side), `side2` (Robot 2's side), `end` (past the end of the belt), `low` (belt level),
+`grid` (the four in one video) or `top` (the camera perception uses). From the side the fingers closing on the box
+and the box rising with them are visible: nothing attaches the box, only finger friction holds it (#87). With
+`--friction 0.1` (default 1.0) the same grasps let the boxes slip.
 
 ```bash
 python scripts/run_autonomous.py --view                          # two coordinated robots
@@ -112,6 +116,9 @@ python scripts/run_autonomous.py --mode fixed --speed 0.15 --view   # Robot 2 re
 python scripts/run_autonomous.py --scene clear-and-sort --view   # a red box blocked by gray boxes: Robot 2 clears one first
 python scripts/run_command.py "pick a blue box and place it at B" "put a gray box into the bin" --view
 python scripts/run_command.py --view                             # type commands, empty line to quit
+python scripts/run_autonomous.py --camera low --view            # belt-level view: the gap under a lifted box
+python scripts/run_autonomous.py --friction 0.1 --camera grid --video slip.mp4   # low friction: boxes slip out
+python scripts/view_scene.py --camera grid --save views.png     # the four side views of the scene, no simulation
 ```
 
 ## Experiments
