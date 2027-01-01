@@ -127,7 +127,8 @@ def test_demo_scene():
     print(out)
     lifted, put_aside, handed_over = map(int, re.search(
         r"covers: (\d+) lifted, (\d+) put aside, (\d+) boxes handed over", out).groups())
-    cover_failures = sum(map(int, re.findall(r"'\w+': (\d+)", re.search(r"failures (\{.*?\})", out).group(1))))
+    cover_failures = sum(int(n) for stage, n in re.findall(r"'(\w+)': (\d+)", re.search(r"failures (\{.*?\})", out).group(1))
+                         if stage != "pick")   # "pick": not plannable yet, the arm did not move, retried 0.5 s later
     sorted_boxes, failed, left = map(int, re.search(
         r"sorted correctly: (\d+), failed: (\d+), left the belt: (\d+)", out).groups())
     assert lifted + cover_failures >= 2 and put_aside == handed_over == lifted
