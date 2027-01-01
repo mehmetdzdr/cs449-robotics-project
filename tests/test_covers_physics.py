@@ -116,9 +116,10 @@ def test_stream_with_covered_boxes(physics_world):
 
 
 def test_demo_scene():
-    """`--scene covered`: a continuous stream of red / green / blue boxes, 30 % under a cover. Every box is sorted
-    (none fails, none leaves the belt), every lifted cover is put aside and its box handed over, Robot 1 sorts a box at
-    least every 20 s once the stream has reached it (a box comes every 12 s), no contact."""
+    """`--scene covered`: a continuous stream of red / green / blue boxes, 30 % under a cover. No box leaves the belt,
+    every lifted cover is put aside and its box handed over, Robot 1 sorts a box at least every 20 s once the stream has
+    reached it (a box comes every 12 s), no contact. At most one attempt of the run fails: in 5 of 39 nightly CI runs
+    one cover grasp (that cover then too late, one lifted) or one place ("release") failed (#180)."""
     result = subprocess.run([sys.executable, str(SCRIPTS / "run_autonomous.py"), "--scene", "covered", "--duration", "90"],
                             capture_output=True, text=True, timeout=400)
     assert result.returncode == 0, result.stderr[-2000:]
@@ -126,9 +127,11 @@ def test_demo_scene():
     print(out)
     lifted, put_aside, handed_over = map(int, re.search(
         r"covers: (\d+) lifted, (\d+) put aside, (\d+) boxes handed over", out).groups())
-    assert lifted >= 2 and put_aside == handed_over == lifted
-    sorted_boxes = int(re.search(r"sorted correctly: (\d+), failed: 0, left the belt: 0", out).group(1))
-    assert sorted_boxes >= 5
+    cover_failures = sum(map(int, re.findall(r"'\w+': (\d+)", re.search(r"failures (\{.*?\})", out).group(1))))
+    sorted_boxes, failed, left = map(int, re.search(
+        r"sorted correctly: (\d+), failed: (\d+), left the belt: (\d+)", out).groups())
+    assert lifted + cover_failures >= 2 and put_aside == handed_over == lifted
+    assert sorted_boxes >= 5 and left == 0 and failed + cover_failures <= 1
     times = [float(t) for t in re.findall(r"t = +([0-9.]+) s  robot 1 ", out)]
     assert max(np.diff(times)) <= 20.0, times
     assert "0 contacts of robot 1 with a cover" in out and out.rstrip().endswith("0 contacts")

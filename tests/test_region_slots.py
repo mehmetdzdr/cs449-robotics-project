@@ -29,8 +29,9 @@ def test_region_fills_slot_by_slot_and_reports_full(robot_id, region, pick_x):
     let go of over the belt; measured 6 of 6 in region A, 5 or 6 in region B, 5 in the bin."""
     world = World(ConveyorConfig(speed=0.0, max_boxes=0), physics=True)
     try:
-        placed, results = {}, []                                    # box -> its position after the place
+        placed, results, full_before = {}, [], []                   # box -> its position after the place
         for _ in range(len(SLOTS) + 1):
+            full_before.append(len(placed) == len(SLOTS))            # every slot taken before this attempt
             box = world.conveyor.spawn_box(BoxColor.RED, x=pick_x, y=0.0)
             world.run(0.5)
             track = Track(0, BoxColor.RED, world.C.getFrame(box).getPosition().copy(), np.zeros(3), world.time)
@@ -55,5 +56,6 @@ def test_region_fills_slot_by_slot_and_reports_full(robot_id, region, pick_x):
     print(f"{region}: {len(placed)} placed, largest nudge {moved * 1000:.1f} mm")
     assert len(placed) >= 5 and all(r.place_error < 0.02 for r in results if r.success)
     assert len({tuple(np.round(p[:2], 2)) for p in placed.values()}) == len(placed)  # one box per slot
-    if len(placed) == len(SLOTS):
-        assert results[-1].failed_stage == "full"                                  # then reported, not overfilled
+    # an attempt into the full region is reported, not overfilled (on CI box 6's place sometimes could not be planned
+    # and box 7 took the last slot: then no attempt came after the region was full)
+    assert all(r.failed_stage == "full" for r, full in zip(results, full_before) if full)
